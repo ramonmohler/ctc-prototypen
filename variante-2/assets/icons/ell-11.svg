@@ -1,11 +1,10 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="480.083" height="480.5" viewBox="0 0 480.083 480.5" fill="none" xmlns="http://www.w3.org/2000/svg">
-<foreignObject x="-6.88" y="-6.88" width="493.843" height="494.26"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(3.44px);clip-path:url(#bgblur_0_0_7_clip_path);height:100%;width:100%"></div></foreignObject><mask id="stroke0_0_7" fill="white">
+<mask id="stroke0_0_7" fill="white">
 <path d="M480.083 240.25C480.083 372.936 372.613 480.5 240.042 480.5C107.47 480.5 0 372.936 0 240.25C0 107.564 107.47 0 240.042 0C372.613 0 480.083 107.564 480.083 240.25Z"/>
 </mask>
-<ellipse id="Ellipse 11" data-figma-bg-blur-radius="6.88" cx="240.042" cy="240.25" rx="240.042" ry="240.25" stroke-width="4" stroke="url(#paint0_linear_0_7)" mask="url(#stroke0_0_7)"/>
+<ellipse id="Ellipse 11" cx="240.042" cy="240.25" rx="240.042" ry="240.25" stroke-width="4" stroke="url(#paint0_linear_0_7)" mask="url(#stroke0_0_7)"/>
 <defs>
-<clipPath id="bgblur_0_0_7_clip_path" transform="translate(6.88 6.88)"><path d="M240.042 1C372.06 1.00017 479.083 108.115 479.083 240.25C479.083 372.385 372.06 479.5 240.042 479.5C108.024 479.5 1 372.385 1 240.25C1 108.115 108.024 1 240.042 1Z"/>
-</clipPath><linearGradient id="paint0_linear_0_7" x1="240.042" y1="0" x2="240.042" y2="480.5" gradientUnits="userSpaceOnUse">
+<linearGradient id="paint0_linear_0_7" x1="240.042" y1="0" x2="240.042" y2="480.5" gradientUnits="userSpaceOnUse">
 <stop stop-color="#005091"/>
 <stop offset="0.75" stop-color="#B6D5E9"/>
 <stop offset="1" stop-color="white"/>

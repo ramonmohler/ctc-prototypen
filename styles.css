@@ -310,19 +310,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .is-loading .ctc-hero__dots,
 .is-loading .ctc-logo { opacity: 0; }
 
-/* < 768px: Text oben, Bildkacheln als eigenes Band darunter – keine Bilder hinter dem Text.
-   Das Raster wird zum Block im Fluss; die Punkte laufen über die ganze Hero-Höhe weiter
-   (Versatz um ganze Zellen, damit Kacheln und Punkte auf demselben Raster liegen). */
+/* < 768px: drei Kacheln, nie hinter dem Text.
+   Oben rechts eine kleine Kachel zwischen Header und Headline, unten zwei versetzte Kacheln
+   (links gross/tiefer, rechts mittel/höher). Der Text bekommt oben und unten genau so viel Platz. */
 @media (max-width: 767.98px) {
-  .ctc-hero { display: flex; flex-direction: column; min-height: 0; }
-  .ctc-hero__content { order: 1; min-height: 0; padding: 120px var(--gutter) 40px; }
-  .ctc-hero__grid {
-    order: 2; position: relative; inset: auto;
-    --oy: 0px;
-    height: calc(var(--cy) * 1.85 + 32px);
-    flex: none;
+  .ctc-hero__content {
+    padding-top: calc(var(--hero-cy) * 1.85 + 12px);
+    padding-bottom: calc(var(--hero-cy) * 2.15 + 8px);
   }
-  .ctc-hero__dots { top: calc(var(--cy) * -10); bottom: -32px; background-position: 0 6px; }
+  .ctc-hero { --hero-cy: calc(100vw / 3.6 * 0.98654); }
+  .ctc-hero__tile--hide-m { display: none; }
+  .ctc-hero__tile--bottom-m { top: auto; bottom: calc(var(--bm) * var(--cy)); }
   .ctc-hero__fade { display: none; }
 }
 

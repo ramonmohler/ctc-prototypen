@@ -23,7 +23,7 @@
   --font: "Myriad Pro", "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --fs-eyebrow: .875rem;                            /* 14 */
   --fs-body: 1rem;                                  /* 16 */
-  --fs-h1: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);  /* 40 → 68 */
+  --fs-h1: clamp(2.125rem, 1.4rem + 3.6vw, 4.25rem); /* 34 → 68 */
   --fs-h2: clamp(2rem, 1.5rem + 2vw, 3rem);         /* 32 → 48 */
   --fs-h3: 1.5rem;                                  /* 24 */
   --fs-lead: clamp(1.125rem, 1rem + .6vw, 1.5rem);  /* 18 → 24 */
@@ -236,7 +236,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   min-height: 100svh;
   display: flex; align-items: flex-end;
   color: var(--ctc-weiss);
-  background: var(--ctc-pantone);
+  background: var(--ctc-weiss);   /* Intro startet weiss, der Verlauf blendet ein (wie im KV-Video) */
 }
 .ctc-hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 
@@ -248,24 +248,23 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   will-change: transform;
 }
 
-/* Linienkunst: Figma-Frame 3097×2067 bei left 132 / top -586 (auf 1440 Breite), um -90° gedreht.
-   Weichzeichnung direkt auf der Ebene statt backdrop-filter → günstiger beim Animieren. */
-.ctc-hero__lines {
-  position: absolute;
-  left: 9.17%;
-  top: -40.7vw;
-  width: 215vw;
-  aspect-ratio: 3097 / 2067;
-  filter: blur(10px);
-  opacity: .9;
+/* Kreisraster (KV-Video): nur Outlines, keine Bilder.
+   Die Ebene ist 2.6× so gross wie der Hero, damit sie auch beim Start-Zoom (scale .4) den Hero füllt.
+   --d = Kreisdurchmesser im Endzustand. Das Muster ist eine SVG-Kachel (eine Reihe + versetzte Reihe). */
+.ctc-hero__circles {
+  --d: clamp(150px, 46vw, 260px);
+  position: absolute; inset: 0;
   will-change: transform;
 }
-.ctc-hero__lines img {
-  position: absolute; left: 50%; top: 50%;
-  width: 66.74%;       /* 2067 / 3097 */
-  height: auto;
-  max-width: none;
-  transform: translate(-50%, -50%) rotate(-90deg);
+.ctc-hero__circles-zoom {
+  position: absolute;
+  left: -80%; top: -80%; width: 260%; height: 260%;
+  background: url("assets/icons/hero-circles.svg") center / var(--d) calc(var(--d) * 2) repeat;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+@media (min-width: 768px) {
+  .ctc-hero__circles { --d: clamp(220px, 24vw, 420px); }
 }
 .ctc-hero__veil { position: absolute; inset: 0; background: rgba(255, 255, 255, .05); }
 
@@ -379,7 +378,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   }
   .ctc-pills__track {
     flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 4px;
-    padding-block: 120px;
     will-change: transform;
   }
   .ctc-pill { padding: 23.86px 26.84px; font-size: clamp(1.375rem, 2.07vw, 1.864rem); }
@@ -407,7 +405,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ctc-feature {
   position: relative; overflow: hidden; flex: none;
   width: min(84vw, 468.9px);
-  aspect-ratio: 468.9 / 554.08;
+  aspect-ratio: 468.9 / 700;          /* mobil höher, damit Text und Form Platz haben */
   background: var(--ctc-weiss);
   border-radius: var(--radius);
   scroll-snap-align: start;
@@ -445,6 +443,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .ctc-feature:hover .ctc-feature__shape-hover { opacity: 1; }
 }
 
+@media (min-width: 768px) {
+  .ctc-feature { aspect-ratio: 468.9 / 554.08; }
+}
 @media (min-width: 1024px) {
   .ctc-features__head { margin-bottom: 64px; }
 }
@@ -488,15 +489,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Kreisraster 4 × 2 (Figma: 1920 breit bei left -57 / top -44 auf 1440) */
 .ctc-numbers__circles {
   position: absolute;
-  left: 30%; top: -24px;
-  width: 140%;
+  left: -20%; top: -16px;
+  width: 210%;
   display: grid; grid-template-columns: repeat(4, 1fr);
 }
 .ctc-numbers__cell { aspect-ratio: 480.08 / 480.5; }
 .ctc-numbers__cell img { width: 100%; height: 100%; transform: rotate(180deg); }
 .ctc-numbers__cell--photo img { transform: none; border-radius: 50%; }
 .ctc-numbers__cell--flip img { transform: scaleX(-1); }
-.ctc-numbers__circles::after { /* 5 % Schleier wie in Figma */
+.ctc-numbers__bg::after { /* 5 % Schleier wie in Figma – über die ganze Section, nicht nur das Raster */
   content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .05);
 }
 

@@ -217,9 +217,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     4a. Hero-Intro
-        0.0s  Bild blendet ein und zoomt sanft zurück (scale 1.07 → 1, 1.4s, power2.out)
-        0.15s Eyebrow, Headline-Zeilen, CTA gestaffelt von unten
+     4a. Hero-Intro (nach dem KV-Video)
+        0.0s  Hero startet weiss, der Farbverlauf blendet ein (1.2s)
+        0.0s  Kreisraster blendet ein und zoomt heran (scale .4 → 1, 3.2s, power2.inOut):
+              erst viele kleine Kreise, am Ende wenige grosse
+        0.6s  Bild blendet ein und zoomt sanft zurück (scale 1.07 → 1, 1.4s, power2.out)
+        0.8s  Eyebrow, Headline-Zeilen, CTA gestaffelt von unten
      ------------------------------------------------------------------------ */
   function initHeroIntro() {
     const hero = $('[data-hero]');
@@ -229,14 +232,19 @@
     const img = $('[data-hero-img]', hero);
     const lines = $$('[data-hero-line]', hero);
     const header = $('[data-header]');
+    const gradient = $('[data-hero-gradient]', hero);
+    const circles = $('[data-hero-circles]', hero);
 
     const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
     tl.set([media, ...lines], { opacity: 0 })
       .add(endLoading)
       .fromTo(header, { yPercent: -30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, clearProps: 'transform,opacity' }, 0)
-      .to(media, { opacity: 1, duration: 0.9 }, 0)
-      .fromTo(img, { scale: 1.07 }, { scale: 1, duration: 1.4 }, 0)
-      .fromTo(lines, { y: 24 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: 'power3.out' }, 0.15);
+      .fromTo(gradient, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power1.inOut' }, 0)
+      .fromTo(circles, { scale: 0.4, opacity: 0 }, { scale: 1, duration: 3.2, ease: 'power2.inOut' }, 0)
+      .to(circles, { opacity: 1, duration: 1.2, ease: 'power1.out' }, 0.1)
+      .to(media, { opacity: 1, duration: 0.9 }, 0.6)
+      .fromTo(img, { scale: 1.07 }, { scale: 1, duration: 1.4 }, 0.6)
+      .fromTo(lines, { y: 24 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: 'power3.out' }, 0.8);
 
     // Wer schon gescrollt hat (Reload mitten auf der Seite), sieht sofort den Endzustand
     if (window.scrollY > 40) tl.progress(1);
@@ -270,15 +278,15 @@
   }
 
   /* ------------------------------------------------------------------------
-     4c. Hero-Blur-Drift: weichgezeichnete Linienebene driftet endlos (12s, yoyo, sine.inOut)
+     4c. Hero-Drift: Kreisraster driftet endlos und langsam (12s, yoyo, sine.inOut)
          pointer-events: none ist per CSS auf .ctc-hero__bg gesetzt.
      ------------------------------------------------------------------------ */
   function initHeroDrift() {
     const layer = $('[data-hero-drift]');
     if (!layer) return;
     const tween = gsap.to(layer, {
-      x: 60,
-      y: -40,
+      x: 40,
+      y: -30,
       duration: 12,
       ease: 'sine.inOut',
       yoyo: true,
@@ -296,16 +304,24 @@
 
   /* ------------------------------------------------------------------------
      5. Side Pills: Track läuft im maskierten Container nach oben (nur ≥ 768px)
+        Start: erste Pill knapp unter der oberen Ausblendung
+        Ende:  letzte Pill vollständig sichtbar über der unteren Ausblendung
+        Der Bereich endet, solange die Section noch gut im Bild ist (bottom 30%),
+        damit man die letzten Pills auch wirklich sieht.
      ------------------------------------------------------------------------ */
   function initPills() {
     const section = $('[data-pills]');
     const track = $('[data-pills-track]');
     if (!section || !track) return;
 
-    gsap.fromTo(track, { yPercent: 18 }, {
-      yPercent: -22,
+    const mask = track.parentElement;
+    const fromY = () => mask.offsetHeight * 0.2;
+    const toY = () => Math.min(fromY(), mask.offsetHeight * 0.8 - track.offsetHeight);
+
+    gsap.fromTo(track, { y: fromY }, {
+      y: toY,
       ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 1 },
+      scrollTrigger: { trigger: section, start: 'top 75%', end: 'bottom 30%', scrub: 1, invalidateOnRefresh: true },
     });
   }
 
