@@ -217,12 +217,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     4a. Hero-Intro (nach dem KV-Video)
-        0.0s  Hero startet weiss, der Farbverlauf blendet ein (1.2s)
-        0.0s  Kreisraster blendet ein und zoomt heran (scale .4 → 1, 3.2s, power2.inOut):
-              erst viele kleine Kreise, am Ende wenige grosse
-        0.6s  Bild blendet ein und zoomt sanft zurück (scale 1.07 → 1, 1.4s, power2.out)
-        0.8s  Eyebrow, Headline-Zeilen, CTA gestaffelt von unten
+     4a. Hero-Intro
+        0.0s  Bild blendet ein und zoomt sanft zurück (scale 1.07 → 1, 1.4s, power2.out)
+        0.15s Eyebrow, Headline-Zeilen, CTA gestaffelt von unten
      ------------------------------------------------------------------------ */
   function initHeroIntro() {
     const hero = $('[data-hero]');
@@ -232,19 +229,14 @@
     const img = $('[data-hero-img]', hero);
     const lines = $$('[data-hero-line]', hero);
     const header = $('[data-header]');
-    const gradient = $('[data-hero-gradient]', hero);
-    const circles = $('[data-hero-circles]', hero);
 
     const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
     tl.set([media, ...lines], { opacity: 0 })
       .add(endLoading)
       .fromTo(header, { yPercent: -30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, clearProps: 'transform,opacity' }, 0)
-      .fromTo(gradient, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power1.inOut' }, 0)
-      .fromTo(circles, { scale: 0.4, opacity: 0 }, { scale: 1, duration: 3.2, ease: 'power2.inOut' }, 0)
-      .to(circles, { opacity: 1, duration: 1.2, ease: 'power1.out' }, 0.1)
-      .to(media, { opacity: 1, duration: 0.9 }, 0.6)
-      .fromTo(img, { scale: 1.07 }, { scale: 1, duration: 1.4 }, 0.6)
-      .fromTo(lines, { y: 24 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: 'power3.out' }, 0.8);
+      .to(media, { opacity: 1, duration: 0.9 }, 0)
+      .fromTo(img, { scale: 1.07 }, { scale: 1, duration: 1.4 }, 0)
+      .fromTo(lines, { y: 24 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: 'power3.out' }, 0.15);
 
     // Wer schon gescrollt hat (Reload mitten auf der Seite), sieht sofort den Endzustand
     if (window.scrollY > 40) tl.progress(1);
@@ -278,15 +270,15 @@
   }
 
   /* ------------------------------------------------------------------------
-     4c. Hero-Drift: Kreisraster driftet endlos und langsam (12s, yoyo, sine.inOut)
+     4c. Hero-Blur-Drift: weichgezeichnete Linienebene driftet endlos (12s, yoyo, sine.inOut)
          pointer-events: none ist per CSS auf .ctc-hero__bg gesetzt.
      ------------------------------------------------------------------------ */
   function initHeroDrift() {
     const layer = $('[data-hero-drift]');
     if (!layer) return;
     const tween = gsap.to(layer, {
-      x: 40,
-      y: -30,
+      x: 60,
+      y: -40,
       duration: 12,
       ease: 'sine.inOut',
       yoyo: true,
@@ -353,7 +345,7 @@
         Mobile: gleiche Bewegung ohne Pin, solange die Section durchläuft
         Start: erste Zahl im sichtbaren Bereich · Ende: letzte Zahl im sichtbaren Bereich
      ------------------------------------------------------------------------ */
-  function initNumbersScroll(pin) {
+  function initNumbersScroll() {
     const section = $('[data-numbers]');
     const ticker = $('[data-ticker]');
     const track = $('[data-ticker-track]');
@@ -363,15 +355,49 @@
     const endY = () => -(track.offsetHeight - ticker.offsetHeight * 0.62); // letzte Zahl steht im hellen Bereich
     const distance = () => Math.max(0, startY() - endY());
 
+    // Hochzählen: Zahlen (5,000+ / 100% / 50+) zählen von 0, sobald sie in den hellen Bereich kommen
+    const counters = $$('.ctc-ticker__item strong', track).map((el) => {
+      const m = el.textContent.trim().match(/^([\d,]+)(\D*)$/);
+      if (!m) return null;
+      const target = parseInt(m[1].replace(/,/g, ''), 10);
+      const suffix = m[2];
+      const obj = { v: 0 };
+      const fmt = () => { el.textContent = Math.round(obj.v).toLocaleString('en-US') + suffix; };
+      fmt();
+      const tw = gsap.to(obj, { v: target, duration: 1.4, ease: 'power2.out', paused: true, onUpdate: fmt });
+      return { item: el.parentElement, el, target, suffix, tw, done: false };
+    }).filter(Boolean);
+
+    // Erst zählen, wenn die Section wirklich im Blick ist (nicht schon beim Laden ausserhalb)
+    let armed = false;
+
+    const check = () => {
+      if (!armed) return;
+      const y = gsap.getProperty(track, 'y');
+      const limit = ticker.offsetHeight * 0.7;
+      counters.forEach((c) => {
+        if (!c.done && c.item.offsetTop + y < limit) { c.done = true; c.tw.play(); }
+      });
+    };
+
+    // Mobil und Desktop: Section wird gepinnt, die Zahlen laufen beim Scrollen nach oben
     const tween = gsap.fromTo(track, { y: startY }, {
       y: endY,
       ease: 'none',
-      scrollTrigger: pin
-        ? { trigger: section, start: 'top top', end: () => '+=' + distance() * 2.2, pin: true, scrub: 1, invalidateOnRefresh: true }
-        : { trigger: ticker, start: 'top 85%', end: 'bottom 15%', scrub: 1, invalidateOnRefresh: true },
+      onUpdate: check,
+      scrollTrigger: {
+        trigger: section, start: 'top top', end: () => '+=' + distance() * 2.2,
+        pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+      },
     });
+    const arm = ScrollTrigger.create({ trigger: section, start: 'top 40%', once: true, onEnter: () => { armed = true; check(); } });
 
-    return () => { tween.scrollTrigger && tween.scrollTrigger.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); };
+    return () => {
+      arm.kill();
+      tween.scrollTrigger && tween.scrollTrigger.kill(); tween.kill();
+      gsap.set(track, { clearProps: 'transform' });
+      counters.forEach((c) => { c.tw.kill(); c.el.textContent = c.target.toLocaleString('en-US') + c.suffix; });
+    };
   }
 
   /* ------------------------------------------------------------------------
@@ -405,6 +431,55 @@
     track.addEventListener('mouseenter', slow);
     track.addEventListener('mouseleave', fast);
 
+    // Wischen/Ziehen: Banderole folgt dem Finger, danach gleitet sie aus und läuft weiter.
+    // touch-action: pan-y (CSS) lässt vertikales Scrollen der Seite unberührt.
+    const viewport = track.parentElement;
+    const wrap = gsap.utils.wrap(0, 1);
+    let drag = null;
+    let glide = null;
+    const half = () => track.scrollWidth / 2;
+    const down = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (glide) glide.kill();
+      tween.pause();
+      drag = { x: e.clientX, y: e.clientY, p: tween.progress(), lastX: e.clientX, lastT: performance.now(), v: 0, active: false, id: e.pointerId };
+    };
+    const move = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.active) {
+        if (Math.abs(dx) < 6) return;
+        if (Math.abs(e.clientY - drag.y) > Math.abs(dx)) { drag = null; tween.play(); return; } // vertikal: Seite scrollt
+        drag.active = true;
+        try { viewport.setPointerCapture(e.pointerId); } catch (err) { /* Pointer schon weg */ }
+        viewport.classList.add('is-dragging');
+      }
+      const now = performance.now();
+      drag.v = (e.clientX - drag.lastX) / Math.max(1, now - drag.lastT); // px/ms
+      drag.lastX = e.clientX; drag.lastT = now;
+      tween.progress(wrap(drag.p - dx / half()));
+    };
+    const up = () => {
+      if (!drag) return;
+      const wasActive = drag.active;
+      const v = drag.v;
+      drag = null;
+      viewport.classList.toggle('is-dragging', false);
+      if (!wasActive) { tween.play(); return; }
+      const proxy = { p: tween.progress() };
+      const throwPx = gsap.utils.clamp(-600, 600, v * 350);
+      glide = gsap.to(proxy, {
+        p: proxy.p - throwPx / half(),
+        duration: 0.9,
+        ease: 'power3.out',
+        onUpdate: () => tween.progress(wrap(proxy.p)),
+        onComplete: () => { if (st.isActive) tween.play(); },
+      });
+    };
+    const noDrag = (e) => e.preventDefault();
+    const events = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['dragstart', noDrag]];
+    events.forEach(([t, fn]) => viewport.addEventListener(t, fn));
+
     return () => {
       st.kill();
       tween.kill();
@@ -412,6 +487,8 @@
       gsap.set(track, { clearProps: 'transform' });
       track.removeEventListener('mouseenter', slow);
       track.removeEventListener('mouseleave', fast);
+      events.forEach(([t, fn]) => viewport.removeEventListener(t, fn));
+      if (glide) glide.kill();
     };
   }
 
@@ -478,8 +555,7 @@
     });
 
     // Pin (Numbers) vor den übrigen Triggern anlegen, damit Pin-Spacing korrekt einfliesst
-    mm.add(`${BP_DESKTOP} and ${MOTION_OK}`, () => initNumbersScroll(true));
-    mm.add(`(max-width: 1023.98px) and ${MOTION_OK}`, () => initNumbersScroll(false));
+    mm.add(MOTION_OK, initNumbersScroll);
 
     // Pills nur ab Tablet (mobil: statische, umbrechende Pills)
     mm.add(`${BP_TABLET} and ${MOTION_OK}`, initPills);

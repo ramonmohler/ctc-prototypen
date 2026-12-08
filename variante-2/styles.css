@@ -236,7 +236,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   min-height: 100svh;
   display: flex; align-items: flex-end;
   color: var(--ctc-weiss);
-  background: var(--ctc-weiss);   /* Intro startet weiss, der Verlauf blendet ein (wie im KV-Video) */
+  background: var(--ctc-pantone);
 }
 .ctc-hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 
@@ -248,23 +248,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   will-change: transform;
 }
 
-/* Kreisraster (KV-Video): nur Outlines, keine Bilder.
-   Die Ebene ist 2.6× so gross wie der Hero, damit sie auch beim Start-Zoom (scale .4) den Hero füllt.
-   --d = Kreisdurchmesser im Endzustand. Das Muster ist eine SVG-Kachel (eine Reihe + versetzte Reihe). */
-.ctc-hero__circles {
-  --d: clamp(150px, 46vw, 260px);
-  position: absolute; inset: 0;
+/* Linienkunst: Figma-Frame 3097×2067 bei left 132 / top -586 (auf 1440 Breite), um -90° gedreht.
+   Weichzeichnung direkt auf der Ebene statt backdrop-filter → günstiger beim Animieren. */
+.ctc-hero__lines {
+  position: absolute;
+  left: 9.17%;
+  top: -40.7vw;
+  width: 215vw;
+  aspect-ratio: 3097 / 2067;
+  filter: blur(10px);
+  opacity: .9;
   will-change: transform;
 }
-.ctc-hero__circles-zoom {
-  position: absolute;
-  left: -80%; top: -80%; width: 260%; height: 260%;
-  background: url("assets/icons/hero-circles.svg") center / var(--d) calc(var(--d) * 2) repeat;
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
-}
-@media (min-width: 768px) {
-  .ctc-hero__circles { --d: clamp(220px, 24vw, 420px); }
+.ctc-hero__lines img {
+  position: absolute; left: 50%; top: 50%;
+  width: 66.74%;       /* 2067 / 3097 */
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(-90deg);
 }
 .ctc-hero__veil { position: absolute; inset: 0; background: rgba(255, 255, 255, .05); }
 
@@ -523,7 +524,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .ctc-numbers__circles { left: -3.96%; top: -44px; width: 133.36%; }
   .ctc-numbers__inner { gap: 80px; padding-block: 120px; }
   .ctc-ticker { height: 380px; width: max-content; }
-  .ctc-numbers__inner { min-height: 100svh; justify-content: center; } /* gepinnt: Inhalt vertikal zentriert */
+}
+/* gepinnt (mobil und Desktop): Inhalt vertikal zentriert */
+@media (prefers-reduced-motion: no-preference) {
+  .ctc-numbers__inner { min-height: 100svh; justify-content: center; }
 }
 /* Ohne Bewegung: statische Liste, keine Maske */
 @media (prefers-reduced-motion: reduce) {
@@ -540,7 +544,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   padding-block: 8px;               /* Platz für Hover-Lift */
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
           mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  touch-action: pan-y;              /* horizontal wischt die Banderole, vertikal scrollt die Seite */
+  cursor: grab;
+  user-select: none; -webkit-user-select: none;
 }
+.ctc-partners__viewport.is-dragging { cursor: grabbing; }
 /* Abstand als margin-right (nicht gap), damit -50 % exakt eine Listenlänge ist → nahtloser Loop */
 .ctc-partners__track { display: flex; width: max-content; will-change: transform; }
 .ctc-partner {
@@ -561,7 +569,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 /* Ohne Bewegung: statische, wischbare Reihe */
 @media (prefers-reduced-motion: reduce) {
-  .ctc-partners__viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .ctc-partners__viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; touch-action: auto; cursor: auto; }
   .ctc-partners__track { padding-inline: var(--gutter); }
 }
 
