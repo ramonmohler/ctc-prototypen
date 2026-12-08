@@ -1,0 +1,645 @@
+/* ==========================================================================
+   CTC Website Redesign – Variante 2 · Homepage
+   Mobile first · BEM (.ctc-…) · Design-Tokens als Custom Properties
+   Breakpoints: 768px (Tablet) · 1024px (Desktop) · 1280px (Wide)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Farben (Figma-Variablen) */
+  --ctc-pantone: #0d1f3d;
+  --ctc-dunkelblau: #005091;
+  --ctc-hellblau: #b6d5e9;
+  --ctc-weiss: #fff;
+  --ctc-orange: #ff6600;
+  --ctc-tint-5: #f2f6fa;   /* 5 % Dunkelblau auf Weiss  */
+  --ctc-tint-10: #e6eef4;  /* 10 %                       */
+  --ctc-tint-15: #d9e5ef;  /* 15 %                       */
+  --ctc-pill: rgba(13, 31, 61, .1);
+
+  /* Typografie – Myriad Pro (Adobe Fonts) mit Fallback */
+  --font: "Myriad Pro", "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --fs-eyebrow: .875rem;                            /* 14 */
+  --fs-body: 1rem;                                  /* 16 */
+  --fs-h1: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);  /* 40 → 68 */
+  --fs-h2: clamp(2rem, 1.5rem + 2vw, 3rem);         /* 32 → 48 */
+  --fs-h3: 1.5rem;                                  /* 24 */
+  --fs-lead: clamp(1.125rem, 1rem + .6vw, 1.5rem);  /* 18 → 24 */
+
+  /* Layout */
+  --container: 1440px;
+  --gutter: clamp(20px, 5.56vw, 80px);              /* 80px bei 1440 */
+  --section-y: clamp(72px, 8vw, 120px);
+  --radius: 4px;
+  --radius-pill: 64px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --dur: .35s;
+
+  --header-h: 74px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset & Basis
+   -------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ctc-pantone);
+  background: var(--ctc-weiss);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3, p, ul, figure, blockquote, address { margin: 0; padding: 0; }
+ul { list-style: none; }
+address { font-style: normal; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ctc-orange); outline-offset: 3px; }
+
+.ctc-skip {
+  position: absolute; left: 16px; top: -60px; z-index: 100;
+  padding: 10px 16px; background: var(--ctc-pantone); color: var(--ctc-weiss); border-radius: var(--radius);
+}
+.ctc-skip:focus { top: 16px; }
+
+.ctc-container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Lazy-Load: weiches Einblenden, sobald das Bild geladen ist (Klasse via JS) */
+.js img[loading="lazy"] { opacity: 0; transition: opacity .9s ease; }
+.js img[loading="lazy"].is-loaded { opacity: 1; }
+
+/* --------------------------------------------------------------------------
+   3. Typo-Bausteine
+   -------------------------------------------------------------------------- */
+.ctc-eyebrow { font-size: var(--fs-eyebrow); line-height: 1.5; color: var(--ctc-weiss); }
+.ctc-eyebrow--blue { color: var(--ctc-dunkelblau); }
+.ctc-eyebrow--light { color: var(--ctc-hellblau); }
+.ctc-h2 { font-size: var(--fs-h2); font-weight: 400; line-height: 1.05; color: var(--ctc-hellblau); }
+.ctc-h2--pantone { color: var(--ctc-pantone); }
+.ctc-h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+.ctc-heading { display: flex; flex-direction: column; gap: 16px; }
+.ctc-lead { font-size: var(--fs-lead); line-height: 1.35; letter-spacing: -.01em; }
+
+/* --------------------------------------------------------------------------
+   4. Buttons – drei Varianten, Hover rein über CSS-Transitions
+   -------------------------------------------------------------------------- */
+.ctc-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .9375rem; font-weight: 600; line-height: 1; white-space: nowrap;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out),
+              border-color var(--dur) var(--ease-out), gap var(--dur) var(--ease-out);
+}
+
+/* 4a. CTA-1 (100:1625): weisse Pill · Hover: Pfeil fährt aus (Gap 0 → 12) */
+.ctc-btn--cta1 {
+  gap: 0;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ctc-weiss);
+  color: var(--ctc-dunkelblau);
+}
+.ctc-btn__arrow {
+  width: 0; height: 13px; opacity: 0; object-fit: contain; object-position: left center;
+  transition: width var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
+}
+.ctc-btn--cta1:hover, .ctc-btn--cta1:focus-visible { gap: 12px; }
+.ctc-btn--cta1:hover .ctc-btn__arrow,
+.ctc-btn--cta1:focus-visible .ctc-btn__arrow { width: 15px; opacity: 1; }
+
+/* 4b. CTA-2 (100:1608 Default / 100:1612 Hover): Textlink + Kreis-Icon
+       Hover: Text → Pantone, Gap 12 → 16, Kreis Dunkelblau → Pantone (Crossfade) */
+.ctc-btn--cta2 { gap: 12px; color: var(--ctc-dunkelblau); }
+.ctc-btn__circle { position: relative; display: block; width: 31.5px; height: 31.138px; flex: none; }
+.ctc-btn__circle img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--dur) var(--ease-out); }
+.ctc-btn__circle img + img { opacity: 0; }
+.ctc-btn--cta2:hover, .ctc-btn--cta2:focus-visible { gap: 16px; color: var(--ctc-pantone); }
+.ctc-btn--cta2:hover .ctc-btn__circle img + img,
+.ctc-btn--cta2:focus-visible .ctc-btn__circle img + img { opacity: 1; }
+
+/* 4c. Outline (Header): 1px Pantone-Rand · Hover: Fläche Pantone, Text weiss */
+.ctc-btn--outline {
+  padding: 15px 18px;
+  border: 1px solid var(--ctc-pantone);
+  border-radius: var(--radius-pill);
+  color: var(--ctc-pantone);
+  background: transparent;
+}
+.ctc-btn--outline:hover, .ctc-btn--outline:focus-visible {
+  background: var(--ctc-pantone); border-color: var(--ctc-pantone); color: var(--ctc-weiss);
+}
+.ctc-btn--square { padding-inline: 12px; }
+
+/* Pager (Slider-Pfeile) – Prev ist der gespiegelte Next-Button */
+.ctc-pager { display: flex; align-items: center; gap: 12px; color: var(--ctc-dunkelblau); }
+.ctc-pager--light { color: var(--ctc-weiss); }
+.ctc-pager__count { font-size: .9375rem; font-weight: 600; min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.ctc-pager__btn { display: block; border-radius: 50%; transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+.ctc-pager__btn img { width: 31.5px; height: 31.138px; }
+.ctc-pager__btn--prev img { transform: scaleX(-1); }
+.ctc-pager__btn:hover:not(:disabled) { transform: scale(1.08); }
+.ctc-pager__btn:disabled { opacity: .4; cursor: default; }
+
+/* --------------------------------------------------------------------------
+   5. Header – schwebende weisse Box
+   -------------------------------------------------------------------------- */
+.ctc-header {
+  position: fixed; z-index: 50;
+  top: 12px; left: 0; right: 0;
+  margin-inline: auto;               /* zentriert ohne translate → kein Konflikt mit GSAP-Transforms */
+  width: min(1408px, calc(100% - 24px));
+  transition: transform .45s var(--ease-out);
+}
+.ctc-header.is-hidden { transform: translateY(calc(-100% - 24px)); }
+.ctc-header.is-hidden .ctc-header__inner { box-shadow: none; }
+.ctc-header__inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 12px 12px 12px 20px;
+  background: var(--ctc-weiss);
+  border-radius: var(--radius);
+  transition: box-shadow .35s ease, background-color .35s ease;
+}
+.ctc-header.is-scrolled .ctc-header__inner {
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 24px rgba(13, 31, 61, .08);
+}
+
+/* Logo – identisch mit Variante 1 (Punkt + C / T / C, absolut positioniert wie in Figma) */
+.ctc-logo { display: flex; align-items: center; width: 80px; flex: none; }
+.ctc-logo__dot { width: 11.379px; height: 11.338px; margin-right: -1.009px; position: relative; z-index: 1; }
+.ctc-logo__type { position: relative; display: block; width: 69.63px; height: 29.634px; }
+.ctc-logo__type img { position: absolute; top: 0; height: 100%; }
+.ctc-logo__c1 { left: 0; width: 31.28%; }
+.ctc-logo__t { left: 32.46%; width: 34.96%; }
+.ctc-logo__c2 { left: 66.68%; width: 33.32%; }
+
+.ctc-nav { display: none; }
+.ctc-header__actions { display: flex; align-items: center; gap: 8px; }
+.ctc-header__actions > .ctc-btn { display: none; }
+
+.ctc-burger { position: relative; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--ctc-pantone); }
+.ctc-burger span {
+  position: absolute; left: 13px; right: 13px; height: 1.5px; background: var(--ctc-pantone);
+  transition: transform .35s var(--ease-out);
+}
+.ctc-burger span:first-child { top: 17px; }
+.ctc-burger span:last-child { top: 24px; }
+.ctc-burger[aria-expanded="true"] span:first-child { transform: translateY(3.5px) rotate(45deg); }
+.ctc-burger[aria-expanded="true"] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+
+.ctc-mobile-nav {
+  margin-top: 8px; padding: 24px 20px;
+  background: var(--ctc-weiss); border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(13, 31, 61, .12);
+}
+.ctc-mobile-nav ul { display: grid; gap: 4px; margin-bottom: 20px; }
+.ctc-mobile-nav li a { display: block; padding: 10px 0; font-size: 1.25rem; font-weight: 600; }
+
+@media (min-width: 1024px) {
+  .ctc-header { top: 20px; width: min(1408px, calc(100% - 32px)); }
+  .ctc-header__inner { padding: 16px clamp(24px, 4.4vw, 64px); }
+  .ctc-nav { display: block; }
+  .ctc-nav__list { display: flex; gap: clamp(16px, 2.2vw, 32px); }
+  .ctc-nav__link {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: .9375rem; font-weight: 600; line-height: 1.5;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+  }
+  .ctc-nav__link:hover { background-size: 100% 1px; color: var(--ctc-dunkelblau); }
+  .ctc-header__actions > .ctc-btn { display: inline-flex; }
+  .ctc-burger, .ctc-mobile-nav { display: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   6. Hero (100:1226)
+   -------------------------------------------------------------------------- */
+.ctc-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  display: flex; align-items: flex-end;
+  color: var(--ctc-weiss);
+  background: var(--ctc-pantone);
+}
+.ctc-hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* Vergrösserte Verlaufsebene – wird beim Scrollen per translate3d verschoben */
+.ctc-hero__gradient {
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 135%;
+  background: linear-gradient(180deg, #0d1f3d 26.44%, #005091 59.7%, #b6d5e9 87.37%, #fff 97.46%);
+  will-change: transform;
+}
+
+/* Linienkunst: Figma-Frame 3097×2067 bei left 132 / top -586 (auf 1440 Breite), um -90° gedreht.
+   Weichzeichnung direkt auf der Ebene statt backdrop-filter → günstiger beim Animieren. */
+.ctc-hero__lines {
+  position: absolute;
+  left: 9.17%;
+  top: -40.7vw;
+  width: 215vw;
+  aspect-ratio: 3097 / 2067;
+  filter: blur(10px);
+  opacity: .9;
+  will-change: transform;
+}
+.ctc-hero__lines img {
+  position: absolute; left: 50%; top: 50%;
+  width: 66.74%;       /* 2067 / 3097 */
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.ctc-hero__veil { position: absolute; inset: 0; background: rgba(255, 255, 255, .05); }
+
+.ctc-hero__content {
+  position: relative;
+  width: 100%; max-width: var(--container); margin-inline: auto;
+  padding: calc(var(--header-h) + 64px) var(--gutter) 64px;
+  display: grid; gap: 48px;
+}
+.ctc-hero__text { display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
+.ctc-hero__copy { display: flex; flex-direction: column; gap: 20px; }
+.ctc-hero__eyebrow { font-size: 1.125rem; font-weight: 600; line-height: 1.5; color: rgba(255, 255, 255, .8); }
+.ctc-hero__title { font-size: var(--fs-h1); font-weight: 400; line-height: 1.05; }
+.ctc-hero__line { display: block; }
+
+.ctc-hero__media {
+  position: relative; overflow: hidden;
+  width: 100%; max-width: 402px;
+  aspect-ratio: 4 / 3;             /* mobil flacher, ab 768px Figma-Format 402 × 503 */
+  border-radius: var(--radius);
+  background: var(--ctc-dunkelblau);
+}
+.ctc-hero__zoom { display: block; width: 100%; height: 100%; will-change: transform; }
+.ctc-hero__media img {
+  width: 100%; height: 100%; object-fit: cover;
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .ctc-hero__content { grid-template-columns: 1fr minmax(240px, 34%); align-items: center; gap: 48px; padding-bottom: 96px; }
+  .ctc-hero__media { justify-self: end; aspect-ratio: 402 / 503; }
+}
+@media (min-width: 1024px) {
+  .ctc-hero { min-height: max(843px, 100svh); }
+  .ctc-hero__content {
+    grid-template-columns: minmax(0, 670px) 402px;
+    justify-content: space-between;
+    column-gap: clamp(48px, 14.4vw, 208px);
+    padding-bottom: 140px;
+  }
+  .ctc-hero__text { gap: 46px; }
+  .ctc-hero__copy { gap: 24px; }
+  .ctc-hero__eyebrow { font-size: 1.25rem; }
+}
+
+/* Intro-Guard: Startzustände, bis GSAP übernimmt */
+.is-loading [data-hero-line],
+.is-loading [data-hero-media] { opacity: 0; }
+
+/* --------------------------------------------------------------------------
+   7. Karten (gemeinsam) – Hover-Lift ohne Schatten
+   -------------------------------------------------------------------------- */
+.ctc-card {
+  background: var(--ctc-weiss);
+  border-radius: var(--radius);
+  transition: transform .4s var(--ease-out);
+}
+@media (hover: hover) {
+  .ctc-card:hover { transform: translateY(-4px); }
+}
+
+/* --------------------------------------------------------------------------
+   8. Services (100:1262)
+   -------------------------------------------------------------------------- */
+.ctc-services { background: var(--ctc-pantone); padding-block: 80px; }
+.ctc-services .ctc-container { display: flex; flex-direction: column; gap: 48px; }
+.ctc-services__grid { display: grid; gap: 20px; }
+.ctc-service { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: 24px; }
+.ctc-service__text { display: flex; flex-direction: column; gap: 4px; }
+.ctc-service__text p { line-height: 1.5; }
+.ctc-card__link { align-self: flex-start; }
+/* Ganze Karte klickbar, Fokus bleibt am Link */
+.ctc-service { position: relative; }
+.ctc-card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+
+@media (min-width: 768px) {
+  .ctc-services__grid { grid-template-columns: repeat(3, 1fr); }
+  .ctc-service { gap: 64px; }
+}
+@media (min-width: 1024px) {
+  .ctc-services .ctc-container { gap: 64px; }
+}
+
+/* --------------------------------------------------------------------------
+   9. Side Pills (100:1291)
+   -------------------------------------------------------------------------- */
+.ctc-pills { background: var(--ctc-tint-5); overflow: hidden; }
+.ctc-pills__inner { display: grid; gap: 40px; padding-block: 72px; }
+.ctc-pills__text { display: flex; flex-direction: column; gap: 16px; max-width: 630px; }
+
+.ctc-pills__mask { position: relative; }
+.ctc-pills__track { display: flex; flex-wrap: wrap; gap: 8px; }
+.ctc-pill {
+  display: inline-flex; align-items: center;
+  padding: 14px 20px;
+  border-radius: 36px;
+  background: var(--ctc-pill);
+  font-size: 1.25rem; line-height: 1; letter-spacing: -.01em;
+  white-space: nowrap;
+}
+
+/* Ab Tablet: vertikaler Stapel in maskiertem Container (Figma 519×493) */
+@media (min-width: 768px) {
+  .ctc-pills__inner { grid-template-columns: minmax(0, 630px) minmax(0, 519px); justify-content: space-between; align-items: center; padding-block: 0; }
+  .ctc-pills__text { padding-block: 120px; }
+  .ctc-pills__mask {
+    height: 493px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  }
+  .ctc-pills__track {
+    flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 4px;
+    padding-block: 120px;
+    will-change: transform;
+  }
+  .ctc-pill { padding: 23.86px 26.84px; font-size: clamp(1.375rem, 2.07vw, 1.864rem); }
+}
+@media (min-width: 1024px) {
+  .ctc-pills__text { padding-block: 164px; }
+}
+
+/* --------------------------------------------------------------------------
+   10. What makes us different (100:1316) – Slider mit Formen-Karten
+   -------------------------------------------------------------------------- */
+.ctc-features { background: var(--ctc-pantone); padding-block: var(--section-y); overflow: hidden; }
+.ctc-features__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 48px; }
+
+.ctc-features__track {
+  display: flex; gap: 18.72px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  padding-inline: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  scrollbar-width: none;
+}
+.ctc-features__track::-webkit-scrollbar { display: none; }
+
+.ctc-feature {
+  position: relative; overflow: hidden; flex: none;
+  width: min(84vw, 468.9px);
+  aspect-ratio: 468.9 / 554.08;
+  background: var(--ctc-weiss);
+  border-radius: var(--radius);
+  scroll-snap-align: start;
+  transition: transform .4s var(--ease-out);
+}
+@media (hover: hover) { .ctc-feature:hover { transform: translateY(-4px); } }
+
+.ctc-feature__text {
+  position: relative;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 8.7% 7.4% 0;
+}
+.ctc-feature__text p { font-size: clamp(1rem, .9rem + .3vw, 1.125rem); line-height: 1.35; }
+
+/* Formen – Positionen relativ zur Kartengrösse (468.9 × 554.08) */
+.ctc-feature__shape { position: absolute; max-width: none; pointer-events: none; }
+.ctc-feature__shape--hex { left: -9.18%; top: 32.6%; width: 99%; }
+.ctc-feature__shape--hex img { width: 100%; height: auto; }
+.ctc-feature__shape--dna {
+  left: 31.73%; top: 33.51%;
+  width: 79.43%; aspect-ratio: 372.47 / 463.74;
+  display: grid; place-items: center;
+}
+.ctc-feature__dna { position: relative; width: 65.43%; transform: rotate(21.1deg); }
+.ctc-feature__dna img { width: 100%; height: auto; max-width: none; }
+
+/* Micro-Hover: der weisse Verlauf oben verschwindet – eine zweite Variante der Form
+   (Hellblau → Dunkelblau, ohne Weiss) blendet darüber ein. Keine Skalierung. */
+.ctc-feature__shape-hover {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity .6s var(--ease-out);
+}
+@media (hover: hover) {
+  .ctc-feature:hover .ctc-feature__shape-hover { opacity: 1; }
+}
+
+@media (min-width: 1024px) {
+  .ctc-features__head { margin-bottom: 64px; }
+}
+
+/* --------------------------------------------------------------------------
+   11. Testimonials (100:1346)
+   -------------------------------------------------------------------------- */
+.ctc-testimonials { background: var(--ctc-tint-10); padding-block: var(--section-y); }
+.ctc-testimonials__inner { display: grid; gap: 32px; }
+.ctc-testimonials__aside { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.ctc-testimonials__viewport { position: relative; overflow: hidden; border-radius: var(--radius); touch-action: pan-y; }
+.ctc-testimonials__track { display: grid; }
+.ctc-testimonials__track > .ctc-quote { grid-area: 1 / 1; }
+.ctc-quote:not(.is-active) { visibility: hidden; }
+.ctc-quote {
+  display: flex; flex-direction: column; gap: 32px;
+  padding: 24px;
+  background: var(--ctc-weiss); border-radius: var(--radius);
+  will-change: transform;
+}
+.ctc-quote blockquote { display: grid; gap: 1.35em; font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); line-height: 1.35; letter-spacing: -.01em; }
+.ctc-quote footer { display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
+.ctc-quote footer strong { font-weight: 600; }
+.ctc-quote footer span { font-size: .875rem; }
+
+@media (min-width: 1024px) {
+  .ctc-testimonials__inner { grid-template-columns: 1fr minmax(0, 791px); gap: 24px; }
+  .ctc-testimonials__aside { align-self: stretch; }
+  .ctc-quote { padding: 36px; gap: 46px; }
+}
+
+/* --------------------------------------------------------------------------
+   12. Numbers Ticker (100:1362)
+   -------------------------------------------------------------------------- */
+.ctc-numbers {
+  position: relative; isolation: isolate; overflow: hidden;
+  color: var(--ctc-weiss);
+  background: linear-gradient(180deg, #0d1f3d 0%, #005091 44.23%, #b6d5e9 83.14%, #fff 100%);
+}
+.ctc-numbers__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* Kreisraster 4 × 2 (Figma: 1920 breit bei left -57 / top -44 auf 1440) */
+.ctc-numbers__circles {
+  position: absolute;
+  left: 30%; top: -24px;
+  width: 140%;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.ctc-numbers__cell { aspect-ratio: 480.08 / 480.5; }
+.ctc-numbers__cell img { width: 100%; height: 100%; transform: rotate(180deg); }
+.ctc-numbers__cell--photo img { transform: none; border-radius: 50%; }
+.ctc-numbers__cell--flip img { transform: scaleX(-1); }
+.ctc-numbers__circles::after { /* 5 % Schleier wie in Figma */
+  content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .05);
+}
+
+.ctc-numbers__inner { position: relative; display: flex; flex-direction: column; gap: 48px; padding-block: 80px; }
+
+/* Ticker: Maske blendet oben und unten weich aus; Track wird beim Scrollen hochgeschoben */
+.ctc-ticker {
+  height: 300px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+.ctc-ticker__track { display: flex; flex-direction: column; will-change: transform; }
+.ctc-ticker__item { display: flex; flex-direction: column; gap: 4px; padding-bottom: 46px; }
+.ctc-ticker__item strong { font-size: clamp(2.5rem, 2rem + 2vw, 3.375rem); font-weight: 400; line-height: 1; }
+.ctc-ticker__item span { line-height: 1.5; }
+
+@media (min-width: 768px) {
+  .ctc-numbers__circles { left: 20%; width: 120%; }
+}
+@media (min-width: 1024px) {
+  .ctc-numbers { min-height: 851px; }
+  .ctc-numbers__circles { left: -3.96%; top: -44px; width: 133.36%; }
+  .ctc-numbers__inner { gap: 80px; padding-block: 120px; }
+  .ctc-ticker { height: 380px; width: max-content; }
+  .ctc-numbers__inner { min-height: 100svh; justify-content: center; } /* gepinnt: Inhalt vertikal zentriert */
+}
+/* Ohne Bewegung: statische Liste, keine Maske */
+@media (prefers-reduced-motion: reduce) {
+  .ctc-ticker { height: auto; -webkit-mask-image: none; mask-image: none; }
+}
+
+/* --------------------------------------------------------------------------
+   13. Our Partners – Banderole / Marquee (100:1389)
+       Liste wird per JS dupliziert und läuft endlos nach links (xPercent -50)
+   -------------------------------------------------------------------------- */
+.ctc-partners { padding-block: 80px; background: var(--ctc-weiss); display: flex; flex-direction: column; gap: 48px; }
+.ctc-partners__viewport {
+  overflow: hidden;
+  padding-block: 8px;               /* Platz für Hover-Lift */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+/* Abstand als margin-right (nicht gap), damit -50 % exakt eine Listenlänge ist → nahtloser Loop */
+.ctc-partners__track { display: flex; width: max-content; will-change: transform; }
+.ctc-partner {
+  flex: none;
+  width: 180px;
+  padding: 24px;
+  border-radius: var(--radius);
+  background: var(--ctc-tint-15);
+  margin-right: 24px;
+  font-size: var(--fs-h3); font-weight: 600; line-height: 1.35; letter-spacing: -.01em;
+  transition: transform .4s var(--ease-out), background-color .4s var(--ease-out);
+}
+@media (hover: hover) { .ctc-partner:hover { transform: translateY(-4px); background: var(--ctc-hellblau); } }
+
+@media (min-width: 1024px) {
+  .ctc-partners { gap: 64px; }
+  .ctc-partner { width: 223.33px; margin-right: 46px; }
+}
+/* Ohne Bewegung: statische, wischbare Reihe */
+@media (prefers-reduced-motion: reduce) {
+  .ctc-partners__viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .ctc-partners__track { padding-inline: var(--gutter); }
+}
+
+/* --------------------------------------------------------------------------
+   14. CTA (100:1412)
+   -------------------------------------------------------------------------- */
+.ctc-cta { display: grid; }
+.ctc-cta__media {
+  position: relative; overflow: hidden;
+  display: flex; align-items: flex-end;
+  min-height: 420px;
+  padding: 24px;
+  background: var(--ctc-pantone);
+}
+.ctc-cta__media img {
+  position: absolute; will-change: transform; inset: -6% 0; width: 100%; height: 112%;
+  object-fit: cover; object-position: 30% 50%;
+}
+.ctc-cta__media::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(13, 31, 61, 0) 29%, rgba(13, 31, 61, .8) 100%), rgba(13, 31, 61, .1);
+}
+.ctc-cta__title {
+  position: relative; z-index: 1;
+  padding: 0;
+  font-size: var(--fs-h2); font-weight: 400; line-height: 1; color: var(--ctc-weiss);
+}
+.ctc-cta__panels { display: grid; }
+.ctc-cta__panel { display: flex; flex-direction: column; align-items: flex-start; gap: 36px; padding: 32px var(--gutter); }
+.ctc-cta__panel > div { display: flex; flex-direction: column; gap: 8px; }
+.ctc-cta__h { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); font-weight: 600; line-height: 1; letter-spacing: -.01em; }
+.ctc-cta__panel p { font-size: 1.25rem; line-height: 1.5; }
+.ctc-cta__panel--dark { background: var(--ctc-pantone); color: var(--ctc-weiss); }
+.ctc-cta__panel--light { background: var(--ctc-hellblau); color: var(--ctc-pantone); }
+
+@media (min-width: 1024px) {
+  .ctc-cta { grid-template-columns: 57.5% 1fr; min-height: 662px; }
+  .ctc-cta__media { padding: 24px; }
+  .ctc-cta__title { padding: 24px; max-width: 640px; }
+  .ctc-cta__panels { grid-template-rows: 1fr 1fr; }
+  .ctc-cta__panel { padding: 32px; }
+}
+
+/* --------------------------------------------------------------------------
+   15. Footer (100:1435)
+   -------------------------------------------------------------------------- */
+.ctc-footer { background: var(--ctc-pantone); color: var(--ctc-weiss); padding-block: 64px; }
+.ctc-footer .ctc-container { display: flex; flex-direction: column; gap: 48px; }
+.ctc-footer__logo { position: relative; display: block; width: 160px; height: 80px; }
+.ctc-footer__logo-ctc { position: absolute; left: 12.96%; top: 0; width: 87.04%; height: 74.08%; }
+.ctc-footer__logo-dot { position: absolute; left: 0; top: 21.69%; width: 14.22%; height: 28.34%; }
+.ctc-footer__logo-text { position: absolute; left: 14.84%; top: 80.22%; font-size: 14.593px; font-weight: 600; line-height: normal; white-space: nowrap; }
+.ctc-footer__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 20px; font-size: .875rem; line-height: 1.45; }
+.ctc-footer__address strong { font-weight: 700; }
+.ctc-footer__nav { display: flex; flex-direction: column; gap: 8px; }
+.ctc-footer__nav--lg { font-size: .9375rem; }
+.ctc-footer a { transition: color var(--dur) var(--ease-out); }
+.ctc-footer a:hover { color: var(--ctc-hellblau); }
+.ctc-footer__social { display: flex; flex-direction: column; gap: 20px; }
+.ctc-footer__social p { font-size: 1.375rem; font-weight: 700; line-height: 1.45; }
+.ctc-footer__legal {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px;
+  padding-top: 12px; border-top: 1px solid currentColor; opacity: .5;
+  font-size: .875rem; line-height: 1.45;
+}
+.ctc-footer__legal ul { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+@media (min-width: 1024px) {
+  .ctc-footer { padding-block: 80px; }
+  .ctc-footer .ctc-container { gap: 64px; }
+  .ctc-footer__cols { grid-template-columns: 1fr 1fr 216px auto 1fr; }
+  .ctc-footer__social { align-items: flex-end; }
+}
+
+/* --------------------------------------------------------------------------
+   16. Reduzierte Bewegung
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+  .js img[loading="lazy"] { opacity: 1; }
+}
