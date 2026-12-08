@@ -101,7 +101,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ctc-btn--blue { background-color: var(--ctc-dunkelblau); color: var(--ctc-weiss); }
 .ctc-btn--blue:hover { background-color: var(--ctc-pantone); }
 
-/* CTA-1: Label + oranges Pfeil-Quadrat. Hover: Label dunkler, Quadrat → Kreis (Figma), Pfeil +4px */
+/* CTA-1: Label + oranges Pfeil-Quadrat. Hover: Label dunkler, Quadrat → Kreis (Figma). Pfeil bleibt stehen. */
 .ctc-btn-arrow { display: inline-flex; gap: 4px; align-items: stretch; height: 42px; }
 .ctc-btn-arrow__label {
   display: inline-flex; align-items: center; padding: 0 18px;
@@ -116,10 +116,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background-color: var(--ctc-orange); color: var(--ctc-weiss);
   transition: border-radius var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
 }
-.ctc-btn-arrow__icon svg { transition: transform var(--t-fast) var(--ease-out); }
 .ctc-btn-arrow:hover .ctc-btn-arrow__label { background-color: var(--ctc-tint-25); }
 .ctc-btn-arrow:hover .ctc-btn-arrow__icon { border-radius: 21px; }
-.ctc-btn-arrow:hover .ctc-btn-arrow__icon svg { transform: translateX(4px); }
 .ctc-btn-arrow--blue .ctc-btn-arrow__label { background-color: var(--ctc-dunkelblau); color: var(--ctc-weiss); }
 .ctc-btn-arrow--blue:hover .ctc-btn-arrow__label { background-color: var(--ctc-pantone); }
 
@@ -312,6 +310,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .is-loading .ctc-hero__dots,
 .is-loading .ctc-logo { opacity: 0; }
 
+/* < 768px: Text oben, Bildkacheln als eigenes Band darunter – keine Bilder hinter dem Text.
+   Das Raster wird zum Block im Fluss; die Punkte laufen über die ganze Hero-Höhe weiter
+   (Versatz um ganze Zellen, damit Kacheln und Punkte auf demselben Raster liegen). */
+@media (max-width: 767.98px) {
+  .ctc-hero { display: flex; flex-direction: column; min-height: 0; }
+  .ctc-hero__content { order: 1; min-height: 0; padding: 120px var(--gutter) 40px; }
+  .ctc-hero__grid {
+    order: 2; position: relative; inset: auto;
+    --oy: 0px;
+    height: calc(var(--cy) * 1.85 + 32px);
+    flex: none;
+  }
+  .ctc-hero__dots { top: calc(var(--cy) * -10); bottom: -32px; background-position: 0 6px; }
+  .ctc-hero__fade { display: none; }
+}
+
 @media (min-width: 768px) {
   .ctc-hero__grid { --cols: 5.4; }
   .ctc-hero__tile {
@@ -413,9 +427,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .ctc-stat__value { font-size: var(--fs-h3); font-weight: 600; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .ctc-stat__label { font-size: clamp(1rem, .95rem + .3vw, 1.125rem); line-height: 1.3; }
-.ctc-numbers__img { display: none; overflow: hidden; border-radius: 0; }
+.ctc-numbers__img { overflow: hidden; border-radius: 0; }
 .ctc-numbers__img img { width: 100%; height: 100%; object-fit: cover; }
-.ctc-numbers__img--keep { display: block; aspect-ratio: 1; }
+
+/* < 1024px: 12er-Raster – Zahlen-Karten abwechselnd links/rechts, Bilder versetzt dahinter */
+@media (max-width: 1023.98px) {
+  .ctc-numbers__grid { grid-template-columns: repeat(12, 1fr); gap: 24px 0; }
+  .ctc-stat {
+    position: relative; z-index: 2;
+    grid-column: var(--mc); grid-row: var(--mr);
+    align-self: center;
+  }
+  .ctc-numbers__img {
+    position: relative; z-index: 1;
+    grid-column: var(--mc); grid-row: var(--mr);
+    aspect-ratio: 1; align-self: start;
+    translate: 0 40%;               /* translate statt transform → kollidiert nicht mit GSAP-Reveal */
+  }
+}
 
 @media (min-width: 1024px) {
   .ctc-numbers { padding-block: 0; }
